@@ -127,10 +127,9 @@
 ===================================== */
 
 .hero-marquee {
-  width: 100%;
-  max-width: 650px;
-  overflow: hidden;
-  position: relative;
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
   box-sizing: border-box;
 
   /* Space below CTA buttons */
