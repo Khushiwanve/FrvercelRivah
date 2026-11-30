@@ -48,7 +48,7 @@ featured: [
   },
   {
     id: "cyber",
-    image: "assets/featured/blue-sparrow.png", ////
+    image: "assets/featured/sai-barkkat.png", ////
     name: "Sai Barkkat (@saibarkkat)",
     industry: "Astrology & Spiritual Guidance",
     role: "Personal Branding & Organic Content Growth · 4 months",
@@ -98,7 +98,7 @@ featured: [
   },
   {
     id: "uday",
-     image: "assets/featured/blue-sparrow.png",////
+     image: "assets/featured/uday-land.png",////
     name: "Uday Land Developers",
     industry: "Real Estate & Land Development",
     role: "Real Estate Media Production & Performance Marketing",
