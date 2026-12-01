@@ -1,7 +1,6 @@
-
 /* river-shader.js
-   Responsive natural green river shader
-   Desktop + Tablet + Mobile
+   Big S-shaped slow-flowing river shader (natural sage-olive green water, cream bank)
+   Fixed background. Desktop + Tablet + Mobile
 */
 
 window.RIVER_FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -67,55 +66,52 @@ vec2 vor(vec2 p){
     return vec2(sqrt(md),id);
 }
 
-/* Original natural river path */
+/* Smooth S-shaped river path: one clean sine sweep, plus a very gentle low-frequency drift */
 float cx(float y){
     float u=y/H*N;
-    float A=Wd*(Wd<700. ? .37 : .4);
+    float A=Wd*(Wd<700. ? .26 : .27);
 
-    return Wd*.5
-        +A*cos(3.14159*(u-.5))
-        +Wd*.045*sin(u*7.+1.)
-        +Wd*.02*sin(u*19.+2.)
-        +Wd*.008*sin(u*41.);
+    return Wd*.58
+        +A*sin(3.14159*1.3*u+.5)
+        +Wd*.02*sin(u*3.1+1.);
 }
 
-/* Responsive river width */
+/* Responsive river width (bigger) */
 float hw(float y){
     float u=y/H*N;
 
     float b=Wd<480.
-        ? clamp(Wd*.14,76.,112.)
+        ? clamp(Wd*.17,84.,124.)
         : Wd<700.
-        ? clamp(Wd*.14,76.,112.)
-        : clamp(Wd*.043,36.,58.);
+        ? clamp(Wd*.15,90.,130.)
+        : clamp(Wd*.085,86.,128.);
 
-    /* Slightly narrower middle */
+    /* slightly narrower at the bends */
     float middle=1.0-
-        0.08*exp(-pow((u-.5)*2.0,2.0));
+        0.06*pow(abs(sin(3.14159*1.3*u+.5)),2.0);
 
-    /* Natural elastic river edges */
+    /* gentle width breathing */
     float elastic=
-        .86
-        +.13*sin(u*5.0+.5)
-        +.055*sin(u*13.0+2.)
-        +.025*sin(u*21.0);
+        .94
+        +.07*sin(u*2.6+.5)
+        +.025*sin(u*6.0+2.);
 
     return b*middle*elastic;
 }
 
-/* Slightly slower water movement */
+/* Slow, smooth water movement */
 float rip(vec2 w){
     float a=fbm(
-        vec2(w.x*.05,(w.y-t*19.)*.02),
+        vec2(w.x*.05,(w.y-t*6.)*.02),
         4
     );
 
     float b=fbm(
-        vec2(w.x*.12+5.,(w.y-t*32.)*.05),
+        vec2(w.x*.09+5.,(w.y-t*10.)*.04),
         3
     );
 
-    return a*.65+b*.35;
+    return a*.8+b*.2;
 }
 
 void main(){
@@ -132,18 +128,21 @@ void main(){
     float off=(p.x-c)*inversesqrt(1.+sl*sl);
 
     float wob=
-        (fbm(vec2(p.y*.02,sign(off)*3.+off*.01),3)-.5)*16.
-        +(fbm(p*.04,2)-.5)*4.;
+        (fbm(vec2(p.y*.015,sign(off)*3.+off*.01),3)-.5)*11.
+        +(fbm(p*.04,2)-.5)*2.5;
 
     float sd=abs(off)-h+wob;
 
-    vec3 cream=vec3(.937,.902,.831);
-    vec3 col;
+    /* bank / background: one flat fixed cream, never changes */
+    vec3 bank=vec3(.937,.902,.831);
+    vec3 col=bank;
 
-    if(sd<0.){
+    if(sd<2.){
+
+        float sw=min(sd,0.);
 
         float dn=clamp(
-            -sd/h+(fbm(p*.02,3)-.5)*.35,
+            -sw/h+(fbm(p*.02,3)-.5)*.35,
             0.,
             1.
         );
@@ -156,54 +155,50 @@ void main(){
             rip(w+vec2(0.,1.5))-r0
         )/1.5;
 
-        vec3 n=normalize(vec3(-g*12.,1.));
+        vec3 n=normalize(vec3(-g*6.5,1.));
 
         vec2 md=p-ms;
         float dm=length(md);
 
         n.xy+=md/(dm+.001)
-            *sin(dm*.4-t*7.)
+            *sin(dm*.4-t*3.)
             *exp(-dm*.025)
-            *mv*.35;
+            *mv*.25;
 
         n=normalize(n);
 
-        vec2 pv=vor((w+g*45.)*.07);
+        /* water: natural sage-olive green (from reference) */
+        vec3 c1=vec3(.66,.69,.58);
+        vec3 c2=vec3(.48,.51,.40);
+        vec3 c3=vec3(.36,.39,.29);
+        vec3 c4=vec3(.28,.31,.22);
 
-        vec3 wc=mix(
-            mix(
-                vec3(.66,.69,.58),
-                vec3(.48,.51,.40),
-                smoothstep(0.,.5,dn)
-            ),
-            vec3(.20,.23,.17),
-            smoothstep(.5,1.,dn)
-        );
+        vec2 fl=vec2(off,p.y-t*5.);
+        float m1=fbm(fl*vec2(.020,.012)+g*2.,4);
+        float m2=fbm(fl*vec2(.060,.035)+vec2(7.,3.)+g*3.,4);
+        float mott=m1*.65+m2*.35;
 
-        vec3 bed=mix(
-            vec3(.80,.76,.60)*(.8+.4*pv.y),
-            vec3(.36,.33,.26),
-            smoothstep(.3,.6,pv.x)
-        );
+        float depth=smoothstep(0.,.25,dn);
+        vec3 wc=mix(c1,c2,smoothstep(0.,.22,dn));
+        wc=mix(wc,c3,smoothstep(.15,.7,dn)*.6);
+        wc=mix(wc,c4,smoothstep(.50,.80,mott)*.35*depth);
+        wc=mix(wc,c2*1.15,smoothstep(.42,.18,mott)*.5*depth);
 
-        float vis=1.-smoothstep(
-            .05,.7,dn+(r0-.5)*.3
-        );
+        /* soft light filaments swirling in the current */
+        float rv=1.-abs(fbm(fl*vec2(.05,.03)+vec2(3.,9.)+g*4.,4)*2.-1.);
+        rv=pow(rv,6.);
+        wc+=vec3(.20,.19,.12)*rv*.5*(.4+.6*depth);
 
-        col=mix(wc,mix(bed,wc,.3),vis*.8);
+        col=wc;
 
-        vec3 Rf=reflect(vec3(0.,0.,-1.),n);
+        /* thin cream sparkle streaks, sparse and slow */
+        float sk=1.-abs(fbm(fl*vec2(.11,.035)+vec2(11.,5.)+g*6.,3)*2.-1.);
+        float skm=smoothstep(.45,.7,fbm(fl*.05+9.,2));
+        sk=smoothstep(.945,.997,sk)*(.25+.75*skm);
+        col+=vec3(.94,.90,.83)*sk*.7;
 
-        float cl=smoothstep(
-            .45,.75,
-            fbm(Rf.xy*3.+vec2(t*.02,0.)+p*.0008,3)
-        );
-
-        col=mix(
-            col,
-            mix(vec3(.80,.82,.72),vec3(.94,.90,.83),cl),
-            clamp(.08+(1.-n.z)*6.,0.,.45)
-        );
+        /* very gentle sky tint and soft highlight */
+        col=mix(col,vec3(.80,.82,.72),clamp((1.-n.z)*2.5,0.,.12));
 
         float sp=pow(
             max(
@@ -216,55 +211,32 @@ void main(){
                 ),
                 0.
             ),
-            60.
+            90.
         );
 
-        col+=vec3(.94,.90,.83)*sp*.3;
+        col+=vec3(.94,.90,.83)*sp*.15;
 
-        /* Floating leaf-like objects removed */
-
+        /* light shoreline rim */
         float fm=
-            (1.-smoothstep(0.,8.,-sd))
+            (1.-smoothstep(0.,8.,-sw))
             *(.35+.65*fbm(
-                vec2(off*.12,(p.y-t*18.)*.06),
+                vec2(off*.12,(p.y-t*5.)*.06),
                 3
             ));
 
         col=mix(
             col,
             vec3(.94,.90,.83),
-            clamp(fm*1.3,0.,.8)
+            clamp(fm*.5,0.,.38)
         );
 
-        col*=mix(.8,1.,smoothstep(0.,16.,-sd));
+        col*=mix(.96,1.,smoothstep(0.,18.,-sw));
 
-    }else{
-
-        col=cream*(.975+.05*noise(p*.7));
+        /* antialiased shore line */
+        col=mix(bank,col,smoothstep(1.6,-1.6,sd));
 
     }
 
-    col*=1.-.04*smoothstep(
-        .45,.7,
-        fbm(p*.0015+vec2(t*.01,0.),3)
-    );
-
-    float pr=clamp(sy/max(H-R.y,1.),0.,1.);
-
-    vec3 tn=mix(
-        vec3(1.03,1.,.95),
-        vec3(.99,.99,1.),
-        smoothstep(0.,.5,pr)
-    );
-
-    tn=mix(
-        tn,
-        vec3(1.05,.94,.86),
-        smoothstep(.6,1.,pr)
-    );
-
-    gl_FragColor=vec4(
-        col*mix(vec3(1.),tn,.06),
-        1.
-    );
+    /* no tint, no scroll change, no time-based darkening: background is constant */
+    gl_FragColor=vec4(col,1.);
 }`;
