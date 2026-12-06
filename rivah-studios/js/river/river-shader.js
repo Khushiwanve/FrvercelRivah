@@ -167,11 +167,11 @@ void main(){
 
         n=normalize(n);
 
-        /* water: natural sage-olive green (from reference) */
-        vec3 c1=vec3(.66,.69,.58);
-        vec3 c2=vec3(.48,.51,.40);
-        vec3 c3=vec3(.36,.39,.29);
-        vec3 c4=vec3(.28,.31,.22);
+        /* water: deep moss-teal water: warm shallows, dark deep centre */
+        vec3 c1=vec3(.64,.70,.54);
+        vec3 c2=vec3(.36,.49,.35);
+        vec3 c3=vec3(.20,.32,.23);
+        vec3 c4=vec3(.10,.18,.12);
 
         vec2 fl=vec2(off,p.y-t*5.);
         float m1=fbm(fl*vec2(.020,.012)+g*2.,4);
@@ -187,7 +187,7 @@ void main(){
         /* soft light filaments swirling in the current */
         float rv=1.-abs(fbm(fl*vec2(.05,.03)+vec2(3.,9.)+g*4.,4)*2.-1.);
         rv=pow(rv,6.);
-        wc+=vec3(.20,.19,.12)*rv*.5*(.4+.6*depth);
+        wc+=vec3(.20,.25,.20)*rv*.55*(.4+.6*depth);
 
         col=wc;
 
@@ -198,7 +198,7 @@ void main(){
         col+=vec3(.94,.90,.83)*sk*.7;
 
         /* very gentle sky tint and soft highlight */
-        col=mix(col,vec3(.80,.82,.72),clamp((1.-n.z)*2.5,0.,.12));
+        col=mix(col,vec3(.74,.82,.74),clamp((1.-n.z)*2.5,0.,.12));
 
         float sp=pow(
             max(
