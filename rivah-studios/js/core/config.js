@@ -3,6 +3,12 @@ window.RIVAH_CONFIG = {
   whatsapp: "917972096750", /* country code + number, digits only */
   email: "rivahstudio@gmail.com",
   instagram: "https://www.instagram.com/rivahstudios.in",
+  popup: {
+    title: "Connect with Our Creative Team",
+    sub: "Hi! Tap below to chat with the Rivah Studios team on WhatsApp.",
+    msg: "Our team will reply as soon as possible to discuss your brand, content and marketing goals.",
+    cta: "Chat with Our Team"
+  },
   messages: {
     premium: "Hi Rivah Studios, we are a premium business and would like to discuss our brand and marketing.",
     setup: "Hi Rivah Studios, we need a complete brand setup and would like to discuss it.",
